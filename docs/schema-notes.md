@@ -77,18 +77,19 @@ They are generated **inside MySQL**, by stored procedures that MySQL events run.
 The full bodies are in the schema files.
 
 Consequences:
-- **Ownership:** moving to Laravel migrations means also deciding whether these procedures and events become migrations (raw `DB::unprepared`) or move to the Laravel scheduler. Decide in the Phase 1 brainstorm. Until then they are part of the baseline and are not touched.
+- **Ownership:** moving to Laravel migrations means also deciding whether these procedures and events become migrations (raw `DB::unprepared`) or move to the Laravel scheduler. **Decided for Phase 1:** they stay in MySQL, untouched. Nothing in Phases 2–5 needs them moved; revisit in Phase 6.
 - **The test stack runs MySQL with `--event-scheduler=OFF`**, so aggregations never change fixture data mid-run.
 
 ## 5. Hosting
 
 | Question | Answer |
 |---|---|
-| PHP version and extensions | **Unknown**. Local and the test stack run PHP 8.5 (serversideup). |
-| `composer install` / `php artisan` / cron available | **Unknown**. The `HTID` line in `public/.htaccess` suggests managed Apache hosting. |
-| `.htaccess` `php_value display_errors 1` in effect | **Unknown**. It only takes effect under mod_php. If it is in effect, PHP warnings (for example an undefined `HTTP_ORIGIN` in `check-cors.php`) are printed into response bodies in production. **The test stack runs with `display_errors=Off`**, so the contract tests assume warnings are *not* in the body. |
+| Server | Ubuntu droplet on DigitalOcean with nginx and PHP-FPM. MySQL and Redis are on the same machine. Apache is installed but not running. Deploys are manual: see [`deploy.md`](deploy.md). |
+| PHP version and extensions | 8.2.35 on 2027-01-01, to be upgraded to 8.5 before the first Laravel deploy. No PHP `redis` extension; the app uses `predis`. Local and the test stack run PHP 8.5 (serversideup). |
+| `composer install` / `php artisan` / cron available | Composer and a shell: yes, so `php artisan` too. Cron: **Unknown**. |
+| `.htaccess` `php_value display_errors 1` in effect | No: nginx ignores `.htaccess`. The value in production's own `php.ini` is **Unknown**. If it is on, PHP warnings (for example an undefined `HTTP_ORIGIN` in `check-cors.php`) are printed into response bodies in production. **The test stack runs with `display_errors=Off`**, so the contract tests assume warnings are *not* in the body. |
 
-Whoever administers production can answer all three.
+Source: commands run on the server by Hank, 2027-01-01.
 
 ## 6. Open questions from the migration plan
 

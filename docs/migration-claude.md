@@ -54,7 +54,7 @@ Map and convertible submissions don't send a UUID or a timestamp, so applying th
 
 - **The URL contract is frozen.** The extension and third parties (markethunt, tsitu's tools) call `*.php` paths directly with form-encoded `$_POST` arrays. Every existing URL, method, parameter shape, empty result, header and OPTIONS response has to keep working.
 - **The response quirks are part of the contract.** Many paths return an empty body via `die()`, and errors are masked as success. Each one needs to be preserved deliberately or changed deliberately, alongside an extension release.
-- **There's no source of truth for the schema yet.** The app reads and writes three databases and uses cross-schema names like `mhhunthelper.stages`. Phase 0 commits a production schema export to `database/baseline/` as the baseline. From Phase 1 on, schema changes ship as Laravel migrations. Whether the aggregate tables (`attractions`, `drops`, `aggr_*`) become owned here depends on what generates them (Phase 0 finds out).
+- **There's no source of truth for the schema yet.** The app reads and writes three databases and uses cross-schema names like `mhhunthelper.stages`. Phase 0 commits a production schema export to `database/baseline/` as the baseline. Once a phase adds the first migration, schema changes ship as Laravel migrations; until then the migrate commands are blocked. Whether the aggregate tables (`attractions`, `drops`, `aggr_*`) become owned here depends on what generates them (Phase 0 finds out).
 - **Hunter hashes aren't authentication.** There are no sessions or logins, and this migration shouldn't add any.
 - **Intake gets a lot of traffic**, so per-request overhead matters.
 - **CONTRIBUTING says to keep PRs small**, so the migration has to be incremental.
@@ -77,7 +77,7 @@ Map and convertible submissions don't send a UUID or a timestamp, so applying th
 - The scheduler replaces the cron scripts.
 - HTTP tests provide the safety net.
 
-It also has the largest pool of volunteer contributors. Eloquent models are fine for the transactional tables (hunts, users, maps, convertibles), and migrations own the schema from Phase 1. Keep the analytical and reporting SQL raw; don't rewrite it as ORM relationship loops.
+It also has the largest pool of volunteer contributors. Eloquent models are fine for the transactional tables (hunts, users, maps, convertibles), and migrations own the schema once a phase adds the first one. Keep the analytical and reporting SQL raw; don't rewrite it as ORM relationship loops.
 
 Slim 4 is the lighter alternative, but you'd assemble DI, validation, templating and testing yourself, and that's how you end up with spaghetti again.
 
@@ -135,11 +135,13 @@ Detailed design: [Phase 0 spec](superpowers/specs/2026-11-02-phase0-safety-net-d
 
 ### Phase 1: Scaffold alongside the legacy code
 
+Design: [`2027-01-01-phase1-laravel-scaffold-design.md`](superpowers/specs/2027-01-01-phase1-laravel-scaffold-design.md). It ships in three PRs: Laravel answering `/up`, then the home page, then the local dev flag. Deploy steps: [`deploy.md`](deploy.md).
+
 - Install Laravel at the repo root (`app/`, `routes/`, `config/`) and keep `public/` as the document root.
 - Move settings into `.env`, and have the legacy `config.php` read from `.env` too, so both share one source of config.
 - Define three DB connections (`hunts`, `maps`, `convertibles`), plus Redis with its own prefix and database index.
 - Set up the stateless route file for intake endpoints.
-- Configure the fallback in nginx and Apache: serve the file if it exists, otherwise send the request to Laravel. Check the `try_files` behaviour in the serversideup nginx image.
+- Configure the fallback in nginx: serve the file if it exists, otherwise send the request to Laravel. Production doesn't use Apache.
 - Move the legacy home page `index.php` into a `/` route, since Laravel needs that filename.
 
 **Exit:** the home page is served by Laravel, every other URL still hits its legacy file, and CI runs both.

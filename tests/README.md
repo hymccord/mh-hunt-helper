@@ -10,7 +10,9 @@ docker compose -f compose.test.yml run --rm tests            # composer install 
 docker compose -f compose.test.yml run --rm tests vendor/bin/pest tests/Intake/UuidTest.php   # one file
 ```
 
-The app image has the repo **copied in**. After changing anything under `public/`, re-run `up --build`.
+The app image has the repo **copied in**. After changing anything outside `tests/`, re-run `up --build`.
+
+It uses the real `public/config.php.example` with `tests/stack/app.env` as its `.env`, and caches Laravel's config and routes as a deploy does. `tests/Laravel` looks inside Laravel through the `/_test/` routes in `tests/stack/routes.php`, which only this image loads. After changing those files, rebuild too.
 
 MySQL loads `database/baseline`, `tests/fixtures/catalog` and `tests/fixtures/seed` only on first start. After changing any of them, reset with `docker compose -f compose.test.yml down -v`.
 
