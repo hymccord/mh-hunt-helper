@@ -4,6 +4,7 @@
 !composer.json
 !composer.lock
 !artisan
+!cleanup-redis.php
 !app
 !bootstrap
 !config

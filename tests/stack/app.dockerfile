@@ -25,5 +25,8 @@ RUN for f in tracker rejections errors; do ln -sf /state/$f.json /var/www/html/p
 USER www-data
 RUN composer install --no-dev --no-interaction --no-progress --working-dir=/var/www/html
 
+# Test-only routes, added to this image's copy of the file and nowhere else.
+RUN echo "require base_path('tests/stack/routes.php');" >> routes/intake.php
+
 # Cached config and routes, as scripts/deploy.sh leaves them in production.
 RUN php artisan config:cache && php artisan route:cache
