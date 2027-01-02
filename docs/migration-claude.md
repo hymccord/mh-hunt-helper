@@ -54,7 +54,7 @@ Map and convertible submissions don't send a UUID or a timestamp, so applying th
 
 - **The URL contract is frozen.** The extension and third parties (markethunt, tsitu's tools) call `*.php` paths directly with form-encoded `$_POST` arrays. Every existing URL, method, parameter shape, empty result, header and OPTIONS response has to keep working.
 - **The response quirks are part of the contract.** Many paths return an empty body via `die()`, and errors are masked as success. Each one needs to be preserved deliberately or changed deliberately, alongside an extension release.
-- **There's no source of truth for the schema yet.** The app reads and writes three databases and uses cross-schema names like `mhhunthelper.stages`. Phase 0 commits a production schema export to `database/schema/` as the baseline. From Phase 1 on, schema changes ship as Laravel migrations. Whether the aggregate tables (`attractions`, `drops`, `aggr_*`) become owned here depends on what generates them (Phase 0 finds out).
+- **There's no source of truth for the schema yet.** The app reads and writes three databases and uses cross-schema names like `mhhunthelper.stages`. Phase 0 commits a production schema export to `database/baseline/` as the baseline. From Phase 1 on, schema changes ship as Laravel migrations. Whether the aggregate tables (`attractions`, `drops`, `aggr_*`) become owned here depends on what generates them (Phase 0 finds out).
 - **Hunter hashes aren't authentication.** There are no sessions or logins, and this migration shouldn't add any.
 - **Intake gets a lot of traffic**, so per-request overhead matters.
 - **CONTRIBUTING says to keep PRs small**, so the migration has to be incremental.
@@ -124,7 +124,7 @@ Detailed design: [Phase 0 spec](superpowers/specs/2026-11-02-phase0-safety-net-d
 
 1. Keep the local dev shortcuts out of commits (see [Local dev shortcuts](#local-dev-shortcuts)).
 2. Run php-cs-fixer once across the whole repo as a separate PR, so later diffs stay readable.
-3. Get **schema-only exports** from production, committed to `database/schema/` as the canonical baseline of all three databases: tables, indexes, unique keys, foreign keys, triggers and views. Find where the aggregate tables (`attractions`, `drops`, `aggr_*`) are generated. The transaction and duplicate-handling work in later phases depends on knowing which unique keys actually exist.
+3. Get **schema-only exports** from production, committed to `database/baseline/` as the canonical baseline of all three databases: tables, indexes, unique keys, foreign keys, triggers and views. Find where the aggregate tables (`attractions`, `drops`, `aggr_*`) are generated. The transaction and duplicate-handling work in later phases depends on knowing which unique keys actually exist.
 4. Build a small **sanitized fixture database** from those exports for tests and CI, instead of using the full mhct-db image.
 5. Add **black-box characterization tests**: Pest tests that send real extension payloads to the running Docker stack and assert on database rows and response bodies.
    - Cover the happy path and each `die()` and `sendResponse` exit for every endpoint.

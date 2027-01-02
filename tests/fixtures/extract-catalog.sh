@@ -62,7 +62,7 @@ trap 'docker rm -f "$CONTAINER" >/dev/null 2>&1 || true' EXIT
 until docker exec "$CONTAINER" mysql -uroot -px -e 'SELECT 1' >/dev/null 2>&1; do sleep 2; done
 
 sql() { docker exec -i "$CONTAINER" mysql --default-character-set=utf8mb4 -uroot -px "$@" 2>/dev/null; }
-for s in hunts maps convertibles; do sql < "$ROOT/database/schema/$s-schema.sql" || die "loading $s schema failed"; done
+for s in hunts maps convertibles; do sql < "$ROOT/database/baseline/$s-schema.sql" || die "loading $s schema failed"; done
 for s in mhhunthelper mhmapspotter mhconverter; do sql "$s" < "$CACHE/$s.blocks.sql" || die "loading $s data failed"; done
 
 # Table names that exist in the production schema (fail loudly if a listed one is missing).

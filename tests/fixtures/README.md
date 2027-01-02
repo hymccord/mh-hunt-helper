@@ -1,6 +1,6 @@
 # Test fixtures
 
-Load order (`tests/stack/mysql-init/`): `database/schema/*-schema.sql` → `catalog/<schema>.sql` → `seed/<schema>.sql`.
+Load order (`tests/stack/mysql-init/`): `database/baseline/*-schema.sql` → `catalog/<schema>.sql` → `seed/<schema>.sql`.
 
 ## `catalog/` (generated: do not edit by hand)
 

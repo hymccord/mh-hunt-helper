@@ -1,6 +1,6 @@
 # Phase 1 design: Laravel alongside the legacy code
 
-Status: **draft, awaiting approval**. Parent plan: [`docs/migration-claude.md`](../../migration-claude.md), Phase 1.
+Status: **approved by Hank, 2027-01-01**. Parent plan: [`docs/migration-claude.md`](../../migration-claude.md), Phase 1.
 
 Statements marked *(call)* are the author's choices, not decisions Hank made.
 

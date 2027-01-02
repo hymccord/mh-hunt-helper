@@ -7,7 +7,7 @@
 # Uses a local `mysqldump` if one is on PATH, otherwise runs it from the mysql:8.4 image
 # (from inside Docker, use host.docker.internal to reach a server on the host).
 #
-# Canonical baseline files live in database/schema/ (see docs/schema-notes.md).
+# Canonical baseline files live in database/baseline/ (see docs/schema-notes.md).
 set -euo pipefail
 
 if [ "$#" -ne 5 ]; then

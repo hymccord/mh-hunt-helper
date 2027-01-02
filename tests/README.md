@@ -12,7 +12,7 @@ docker compose -f compose.test.yml run --rm tests vendor/bin/pest tests/Intake/U
 
 The app image has the repo **copied in**. After changing anything under `public/`, re-run `up --build`.
 
-MySQL loads `database/schema`, `tests/fixtures/catalog` and `tests/fixtures/seed` only on first start. After changing any of them, reset with `docker compose -f compose.test.yml down -v`.
+MySQL loads `database/baseline`, `tests/fixtures/catalog` and `tests/fixtures/seed` only on first start. After changing any of them, reset with `docker compose -f compose.test.yml down -v`.
 
 ### Linux hosts
 
