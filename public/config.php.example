@@ -1,43 +1,57 @@
 <?php
 
+// Settings come from .env in the repo root (copy .env.example), which Laravel reads too.
+// Copy this file to config.php. It normally needs no edits.
+
+require_once __DIR__ . '/../vendor/autoload.php';
+
+$dotenv = Dotenv\Dotenv::createArrayBacked(__DIR__ . '/..');
+$env = $dotenv->load();
+
+// Stop here, naming the setting, rather than run with a blank one. Empty values are allowed.
+$dotenv->required([
+    'DB_HUNTS_HOST', 'DB_HUNTS_PORT', 'DB_HUNTS_DATABASE', 'DB_HUNTS_USERNAME', 'DB_HUNTS_PASSWORD',
+    'DB_MAPS_HOST', 'DB_MAPS_PORT', 'DB_MAPS_DATABASE', 'DB_MAPS_USERNAME', 'DB_MAPS_PASSWORD',
+    'DB_CONVERTIBLES_HOST', 'DB_CONVERTIBLES_PORT', 'DB_CONVERTIBLES_DATABASE', 'DB_CONVERTIBLES_USERNAME', 'DB_CONVERTIBLES_PASSWORD',
+    'HTAPI', 'UUID_HASH_1', 'UUID_HASH_2',
+    'GIVEAWAY_URL', 'GIVEAWAY_KEY', 'GIVEAWAY_START_TIME', 'GIVEAWAY_END_TIME',
+    'QUERY_USER_AGENT', 'MARKETHUNT_DOMAIN',
+]);
+
 $allowed_extension_versions = file("versions.txt", FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
 
-$servername = "mhct-db";
-$username = "admin";
-$password = "admin";
-$dbname = "mhhunthelper";
-$port = "3306";
+$servername = $env['DB_HUNTS_HOST'];
+$username = $env['DB_HUNTS_USERNAME'];
+$password = $env['DB_HUNTS_PASSWORD'];
+$dbname = $env['DB_HUNTS_DATABASE'];
+$port = $env['DB_HUNTS_PORT'];
 
-$htapi = "";
+$htapi = $env['HTAPI'];
 
-$mms_servername = ""; // host
-$mms_username = "";
-$mms_password = "";
-$mms_dbname = "";
-$mms_port = "3306";
+$mms_servername = $env['DB_MAPS_HOST'];
+$mms_username = $env['DB_MAPS_USERNAME'];
+$mms_password = $env['DB_MAPS_PASSWORD'];
+$mms_dbname = $env['DB_MAPS_DATABASE'];
+$mms_port = $env['DB_MAPS_PORT'];
 
+$convertible_servername = $env['DB_CONVERTIBLES_HOST'];
+$convertible_username = $env['DB_CONVERTIBLES_USERNAME'];
+$convertible_password = $env['DB_CONVERTIBLES_PASSWORD'];
+$convertible_dbname = $env['DB_CONVERTIBLES_DATABASE'];
+$convertible_port = $env['DB_CONVERTIBLES_PORT'];
 
+$random_uuid_hash_1 = $env['UUID_HASH_1'];
+$random_uuid_hash_2 = $env['UUID_HASH_2'];
 
-// $fb_app_id = "";
-// $fb_app_secret = "";
-
-// $discord_webhook_url = "";
-
-$convertible_servername = ""; // host
-$convertible_username = "";
-$convertible_password = "";
-$convertible_dbname = "";
-$convertible_port = "3306";
-
-$random_uuid_hash_1 = '';
-$random_uuid_hash_2 = '';
-
-$giveaway_url = '';
-$giveaway_key = '';
-$giveaway_start_time = 0;
-$giveaway_end_time = 0; // disabled by default
+$giveaway_url = $env['GIVEAWAY_URL'];
+$giveaway_key = $env['GIVEAWAY_KEY'];
+$giveaway_start_time = (int) $env['GIVEAWAY_START_TIME'];
+$giveaway_end_time = (int) $env['GIVEAWAY_END_TIME'];
 
 // 3rd party integrations
-$query_user_agent = 'mhct';
+$query_user_agent = $env['QUERY_USER_AGENT'];
 
-$markethunt_domain = 'api.markethunt.win';
+$markethunt_domain = $env['MARKETHUNT_DOMAIN'];
+
+// This file is included into every page's own variables, so leave nothing extra behind.
+unset($dotenv, $env);

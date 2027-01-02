@@ -13,10 +13,17 @@ COPY tests/stack/php.ini /usr/local/etc/php/conf.d/zz-test.ini
 COPY --chown=www-data:www-data . /var/www/html
 
 # Test stand-ins for the gitignored production files.
-COPY --chown=www-data:www-data tests/stack/config.php tests/stack/versions.txt tests/stack/check-ban.php tests/stack/countdown-settings.php /var/www/html/public/
+COPY --chown=www-data:www-data tests/stack/versions.txt tests/stack/check-ban.php tests/stack/countdown-settings.php /var/www/html/public/
+
+# The real config.php.example, so the tests cover the settings loading that production uses.
+COPY --chown=www-data:www-data tests/stack/app.env /var/www/html/.env
+RUN cp public/config.php.example public/config.php && chown www-data:www-data public/config.php
 
 # Legacy JSON state lives on the shared /state volume so tests can reset and inspect it.
 RUN for f in tracker rejections errors; do ln -sf /state/$f.json /var/www/html/public/$f.json; done
 
 USER www-data
 RUN composer install --no-dev --no-interaction --no-progress --working-dir=/var/www/html
+
+# Cached config and routes, as scripts/deploy.sh leaves them in production.
+RUN php artisan config:cache && php artisan route:cache

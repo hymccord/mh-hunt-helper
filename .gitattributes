@@ -12,6 +12,7 @@
 *.yml        text eol=lf
 *.dockerfile text eol=lf
 artisan      text eol=lf
+*.env        text eol=lf
 *.example    text eol=lf
 .htaccess    text eol=lf
 
