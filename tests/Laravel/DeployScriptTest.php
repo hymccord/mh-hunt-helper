@@ -6,7 +6,7 @@
  *
  * @return array{exit: int, output: string, calls: list<string>}
  */
-function deploy(?string $env = "APP_URL='https://example.test'\n", string $fail = 'nothing', string $page = 'Application up'): array
+function deploy(?string $env = "APP_KEY=base64:abc=\nAPP_URL='https://example.test'\n", string $fail = 'nothing', string $page = 'Application up'): array
 {
     $root = sys_get_temp_dir() . '/mhct-deploy-' . bin2hex(random_bytes(6));
     mkdir("$root/bin", recursive: true);
@@ -61,13 +61,19 @@ it('stops at the step that fails and names it', function (int $step) {
         ->and($run['output'])->not->toContain('Deployed');
 })->with([0, 1, 2, 3, 4]);
 
-it('changes nothing when .env is missing or has no APP_URL', function (?string $env) {
+it('changes nothing when .env is missing or incomplete', function (?string $env, string $problem) {
     $run = deploy(env: $env);
 
     expect($run['calls'])->toBe([])
         ->and($run['exit'])->not->toBe(0)
-        ->and($run['output'])->toContain('.env');
-})->with(['missing' => [null], 'no APP_URL' => ["APP_ENV=production\n"]]);
+        ->and($run['output'])->toContain($problem);
+})->with([
+    'missing' => [null, 'no .env'],
+    'no APP_URL' => ["APP_KEY=base64:abc=\n", 'APP_URL is not set'],
+    'no APP_KEY' => ["APP_URL='https://example.test'\n", 'APP_KEY is not set'],
+    'blank APP_KEY' => ["APP_KEY=\nAPP_URL='https://example.test'\n", 'APP_KEY is not set'],
+    'blank quoted APP_KEY' => ["APP_KEY=''\nAPP_URL='https://example.test'\n", 'APP_KEY is not set'],
+]);
 
 it('fails when /up is answered by something other than Laravel', function () {
     $run = deploy(page: '<html>the home page</html>');

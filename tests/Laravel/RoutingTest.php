@@ -23,6 +23,12 @@ it('sends a URL with no file behind it to Laravel', function (string $path) {
         ->not->toContain('/var/www');
 })->with(['/no-such-page', '/no-such-page.php', '/images/no-such.png', '/styles/no-such.css', '/laravel.php']);
 
+it('offers no file downloads or uploads', function () {
+    // Laravel's default disk adds GET and PUT /storage/{path}, which anyone can use if APP_KEY is ever blank.
+    // OPTIONS answers 200 when any route matches the URL.
+    expect(Http::options('/storage/file.txt')->getStatusCode())->toBe(404);
+});
+
 it('rejects a badly encoded URL without crashing', function () {
     expect(Http::get('/a%FF', [], [])->getStatusCode())->toBe(400);
 });

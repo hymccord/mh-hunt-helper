@@ -30,6 +30,8 @@ main() {
     local url
     url=$(sed -n "s/^APP_URL=[\"']\{0,1\}\([^\"'[:space:]]*\).*/\1/p" .env | tail -n 1)
     [ -n "$url" ] || fail "APP_URL is not set in .env"
+    # Without a key, anyone can forge whatever Laravel signs or encrypts, and nothing else would show it.
+    grep -qE "^APP_KEY=[\"']?[^\"'[:space:]]" .env || fail "APP_KEY is not set in .env. Run: php artisan key:generate"
 
     step git pull --ff-only
     step composer install --no-dev --optimize-autoloader

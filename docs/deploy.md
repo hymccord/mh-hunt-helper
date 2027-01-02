@@ -11,7 +11,14 @@ scripts/deploy.sh
 
 It pulls, installs packages, rebuilds Laravel's caches and checks `/up`. It stops at the first step that fails and names it.
 
-- **After editing `.env`, run `php artisan config:cache`.** Laravel keeps using the old values until you do.
+- **After editing `.env`, run both of these:**
+
+  ```bash
+  sudo -u www-data test -r .env && echo ok    # the website can still read it
+  php artisan config:cache                    # Laravel keeps using the old values until you do
+  ```
+
+  Some editors and `sed -i` replace the file, which can change its group. If the first command doesn't print `ok`, run `sudo chgrp www-data .env && chmod 640 .env`. Once `config.php` reads `.env` (step 8), most pages fail while the website can't read it, and `/up` won't show it.
 - `/up` proves that Laravel starts and that nginx reaches it. It doesn't check the databases.
 
 ## First Laravel deploy
@@ -126,10 +133,12 @@ First check that `.env` holds the same settings. This prints the names of any th
 php scripts/compare-config.php
 ```
 
-Fix `.env` until it says they match, or until you're happy with each difference, because **a setting left blank in `.env` is used as blank, without an error.** If you changed `.env`, run `php artisan config:cache`. Then:
+Fix `.env` until it says they match, or until you're happy with each difference, because **a setting left blank in `.env` is used as blank, without an error.** If you changed `.env`, run `php artisan config:cache`.
+
+Then switch, but only if the website can read `.env`. If this prints nothing, nothing was switched: run `sudo chgrp www-data .env && chmod 640 .env` and try again.
 
 ```bash
-cp public/config.php.example public/config.php
+sudo -u www-data test -r .env && cp public/config.php.example public/config.php && echo switched
 ```
 
 Repeat step 7, and also check a map page (`/mapper.php`) and a converter page (`/converter.php`). To go back, copy `~/backup/config.php` over it.
