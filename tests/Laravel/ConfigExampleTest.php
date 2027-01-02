@@ -133,6 +133,22 @@ it('keeps a badly quoted password out of the error', function () {
         ->not->toContain('swordfish');
 });
 
+it('checks .env before a deploy, without showing values', function (string $env, int $expected) {
+    $root = installWith($env);
+    mkdir("$root/scripts");
+    copy(REPO . '/scripts/check-env.php', "$root/scripts/check-env.php");
+    exec('php ' . escapeshellarg("$root/scripts/check-env.php") . ' 2>&1', $output, $exit);
+
+    expect($exit)->toBe($expected)
+        ->and(implode("\n", $output))->not->toContain('swordfish')
+        ->and(implode("\n", $output))->toContain($expected === 0 ? '' : '.env could not be read')
+        ->and($output === [])->toBe($expected === 0);
+})->with([
+    'valid' => [fn() => exampleEnv(), 0],
+    'unquoted space' => [fn() => exampleEnv() . "\nDB_HUNTS_PASSWORD=hunter2 swordfish\n", 1],
+    'unclosed quote' => [fn() => exampleEnv() . "\nDB_HUNTS_PASSWORD='swordfish\n", 1],
+]);
+
 it('compares an old config.php with .env by name, without showing values', function () {
     $root = installWith(exampleEnv());
     mkdir("$root/scripts");

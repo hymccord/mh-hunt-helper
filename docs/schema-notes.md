@@ -85,11 +85,11 @@ Consequences:
 | Question | Answer |
 |---|---|
 | Server | Ubuntu droplet on DigitalOcean with nginx and PHP-FPM. MySQL and Redis are on the same machine. Apache is installed but not running. Deploys are manual: see [`deploy.md`](deploy.md). |
-| PHP version and extensions | 8.2.35 on 2027-01-01, to be upgraded to 8.5 before the first Laravel deploy. No PHP `redis` extension; the app uses `predis`. Local and the test stack run PHP 8.5 (serversideup). |
+| PHP version and extensions | 8.5 since 2027-01-02 (8.2.35 before that). No PHP `redis` extension; the app uses `predis`. Local and the test stack run PHP 8.5 (serversideup). |
 | `composer install` / `php artisan` / cron available | Composer and a shell: yes, so `php artisan` too. Cron: **Unknown**. |
 | `.htaccess` `php_value display_errors 1` in effect | No: nginx ignores `.htaccess`. The value in production's own `php.ini` is **Unknown**. If it is on, PHP warnings (for example an undefined `HTTP_ORIGIN` in `check-cors.php`) are printed into response bodies in production. **The test stack runs with `display_errors=Off`**, so the contract tests assume warnings are *not* in the body. |
 
-Source: commands run on the server by Hank, 2027-01-01.
+Source: commands run on the server by Hank, 2027-01-01, and Hank for the PHP upgrade.
 
 ## 6. Open questions from the migration plan
 

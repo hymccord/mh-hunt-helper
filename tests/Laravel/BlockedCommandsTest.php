@@ -10,7 +10,7 @@ function tableCounts(): array
         WHERE table_schema IN ('mhhunthelper', 'mhmapspotter', 'mhconverter') GROUP BY table_schema ORDER BY table_schema");
 }
 
-it('refuses to run a command that could drop the live tables', function (string $command) {
+it('refuses to run a command that could endanger the live tables', function (string $command) {
     $before = tableCounts();
 
     $result = json_decode(body(Http::post("/_test/run/$command", [], [])), true);
@@ -19,4 +19,4 @@ it('refuses to run a command that could drop the live tables', function (string 
         ->and($result['output'])->toContain('docs/superpowers/specs/2027-01-01-phase1-laravel-scaffold-design.md')
         ->and($before)->toHaveCount(3)
         ->and(tableCounts())->toBe($before);
-})->with(['migrate', 'migrate:fresh', 'migrate:refresh', 'migrate:reset', 'migrate:rollback', 'db:wipe']);
+})->with(['migrate', 'migrate:install', 'migrate:fresh', 'migrate:refresh', 'migrate:reset', 'migrate:rollback', 'schema:dump', 'db:wipe']);

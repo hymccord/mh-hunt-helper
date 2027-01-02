@@ -105,7 +105,7 @@ location ~ \.php$ {
 - Connections: `hunts` (default), `maps` and `convertibles`. Each has its own host, port, name, user and password.
 - Match what the legacy PDO connections do: charset `utf8`, no timezone and no SQL mode set. Laravel's default strict mode would change query behaviour.
 - **Move `database/schema/` to `database/baseline/`**, so no Laravel command loads it. Update every reference: `compose.test.yml`, `scripts/export-schema.sh`, the docs and the fixture scripts. Add a README there explaining why it must not move back. This replaces the Phase 0 decision to use Laravel's own path.
-- Block `migrate`, `migrate:fresh`, `migrate:refresh`, `migrate:reset`, `migrate:rollback` and `db:wipe` in every environment until a phase adds a real migration. The command fails with a message pointing to this document.
+- Block `migrate`, `migrate:install`, `migrate:fresh`, `migrate:refresh`, `migrate:reset`, `migrate:rollback`, `schema:dump` and `db:wipe` in every environment until a phase adds a real migration. The command fails with a message pointing to this document.
 - The hourly MySQL procedures and events that build the aggregate tables **stay in MySQL, untouched** *(call)*. Nothing in Phases 2–5 needs them moved. Revisit in Phase 6.
 
 ### Redis, cache and logs

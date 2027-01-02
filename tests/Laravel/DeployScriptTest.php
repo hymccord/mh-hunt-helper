@@ -37,6 +37,7 @@ function deploy(?string $env = "APP_KEY=base64:abc=\nAPP_URL='https://example.te
 }
 
 const DEPLOY_CALLS = [
+    'php scripts/check-env.php',
     'git pull --ff-only',
     'composer install --no-dev --optimize-autoloader',
     'php artisan config:cache',
@@ -59,7 +60,7 @@ it('stops at the step that fails and names it', function (int $step) {
         ->and($run['exit'])->not->toBe(0)
         ->and($run['output'])->toContain('FAILED: ' . explode(' --', explode(' -f', DEPLOY_CALLS[$step])[0])[0])
         ->and($run['output'])->not->toContain('Deployed');
-})->with([0, 1, 2, 3, 4]);
+})->with([0, 1, 2, 3, 4, 5]);
 
 it('changes nothing when .env is missing or incomplete', function (?string $env, string $problem) {
     $run = deploy(env: $env);

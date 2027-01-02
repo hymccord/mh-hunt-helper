@@ -40,7 +40,7 @@ Route::prefix('_test')->group(function () {
     });
 
     Route::post('run/{name}', function (string $name) {
-        $artisan = ['migrate', 'migrate:fresh', 'migrate:refresh', 'migrate:reset', 'migrate:rollback', 'db:wipe'];
+        $artisan = ['migrate', 'migrate:install', 'migrate:fresh', 'migrate:refresh', 'migrate:reset', 'migrate:rollback', 'schema:dump', 'db:wipe'];
         $arguments = match (true) {
             in_array($name, $artisan, true) => ['artisan', $name, '--force', '--no-interaction'],
             $name === 'cleanup-redis' => ['cleanup-redis.php'],

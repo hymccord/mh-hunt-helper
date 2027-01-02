@@ -9,7 +9,7 @@ cd /var/www/mh-hunt-helper
 scripts/deploy.sh
 ```
 
-It pulls, installs packages, rebuilds Laravel's caches and checks `/up`. It stops at the first step that fails and names it.
+It checks that `.env` can be read, pulls, installs packages, rebuilds Laravel's caches and checks `/up`. It stops at the first step that fails and names it.
 
 - **After editing `.env`, run both of these:**
 
@@ -25,9 +25,9 @@ It pulls, installs packages, rebuilds Laravel's caches and checks `/up`. It stop
 
 Do this once, in order. If a check fails, stop and fix it before going on. If PHP is right (step 1), visitors see no change until step 6, and that step only affects URLs that don't exist today.
 
-### 1. Upgrade PHP to 8.5
+### 1. Check PHP 8.5
 
-Install it for both FPM and the command line, with the `curl`, `gd`, `mbstring`, `mysql`, `xml` and `zip` extensions. Carry over any settings you changed in `/etc/php/8.2/fpm`. Then check both, because they can be on different versions:
+The server was upgraded to 8.5 on 2027-01-02. Check both FPM and the command line, because they can be on different versions. Both need the `curl`, `gd`, `mbstring`, `mysql`, `xml` and `zip` extensions, and any settings you had changed in `/etc/php/8.2/fpm`.
 
 ```bash
 php -v                                       # command line: 8.5
@@ -43,7 +43,7 @@ If `self-update` says it lacks permission, run it with `sudo`. Load a few pages 
 
 ### 2. Back up what git doesn't have
 
-The backup holds every password, so only you should be able to read it. Keep the old packages too: going back to PHP 8.2 would need them.
+The backup holds every password, so only you should be able to read it. Keep the old packages too, in case the new ones cause trouble.
 
 ```bash
 mkdir -p ~/backup && chmod 700 ~/backup
@@ -153,4 +153,4 @@ Repeat step 7, and also check a map page (`/mapper.php`) and a converter page (`
 
 ## Commands that are blocked
 
-`php artisan migrate`, its variants and `db:wipe` refuse to run, because they could drop the live tables. [`database/baseline/README.md`](../database/baseline/README.md) explains why.
+`php artisan migrate`, its variants, `schema:dump` and `db:wipe` refuse to run, to protect the live tables. [`database/baseline/README.md`](../database/baseline/README.md) explains why.
