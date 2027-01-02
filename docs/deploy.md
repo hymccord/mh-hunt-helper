@@ -16,26 +16,32 @@ It pulls, installs packages, rebuilds Laravel's caches and checks `/up`. It stop
 
 ## First Laravel deploy
 
-Do this once. Visitors see no change until step 6, and that step only affects URLs that don't exist today.
+Do this once, in order. If a check fails, stop and fix it before going on. If PHP is right (step 1), visitors see no change until step 6, and that step only affects URLs that don't exist today.
 
 ### 1. Upgrade PHP to 8.5
 
-Install it for both FPM and the command line, with the `curl`, `gd`, `mbstring`, `mysql`, `xml` and `zip` extensions. Then check:
+Install it for both FPM and the command line, with the `curl`, `gd`, `mbstring`, `mysql`, `xml` and `zip` extensions. Carry over any settings you changed in `/etc/php/8.2/fpm`. Then check both, because they can be on different versions:
 
 ```bash
-php -v                                # 8.5
+php -v                                       # command line: 8.5
+readlink -f /var/run/php/php-fpm.sock        # the website: must end in php8.5-fpm.sock
 php -m | grep -E 'curl|gd|mbstring|pdo_mysql|xml|zip'
-ls -l /var/run/php/php-fpm.sock       # must lead to the 8.5 socket
-composer self-update                  # 2.4.2 is from 2022
+php-fpm8.5 -m | grep -E 'curl|gd|mbstring|pdo_mysql|xml|zip'
+composer self-update                         # 2.4.2 is from 2022
 ```
 
-If `self-update` says it lacks permission, run it with `sudo`. Load a few pages before going on, so that a PHP problem isn't mistaken for a Laravel one.
+**Don't start step 3 until the socket ends in `php8.5-fpm.sock`.** If the website still runs on 8.2, step 3 succeeds but hunts stop being saved, because the new packages refuse to load on older PHP.
+
+If `self-update` says it lacks permission, run it with `sudo`. Load a few pages and check that a hunt is saved before going on, so that a PHP problem isn't mistaken for a Laravel one.
 
 ### 2. Back up what git doesn't have
 
+The backup holds every password, so only you should be able to read it. Keep the old packages too: going back to PHP 8.2 would need them.
+
 ```bash
-mkdir -p ~/backup
+mkdir -p ~/backup && chmod 700 ~/backup
 cp public/config.php ~/backup/
+cp -r vendor ~/backup/vendor
 sudo cp -rL /etc/nginx/sites-enabled ~/backup/nginx-sites
 ```
 
@@ -46,7 +52,9 @@ git pull --ff-only
 composer install --no-dev --optimize-autoloader
 ```
 
-On PHP older than 8.5, `composer install` stops here before changing any package.
+If the command line is older than 8.5, `composer install` stops here before changing any package.
+
+Now check that a hunt sent by the extension is still saved. If not, `rm -r vendor && cp -r ~/backup/vendor vendor` brings the old packages back.
 
 ### 4. Create `.env`
 
@@ -62,6 +70,8 @@ Fill it in from `public/config.php`. Put passwords and keys in single quotes: wi
 - `APP_URL=https://www.mhct.win`
 - `DB_HUNTS_*` from `$servername` and the lines below it, `DB_MAPS_*` from `$mms_*`, and `DB_CONVERTIBLES_*` from `$convertible_*`
 - `UUID_HASH_1` and `UUID_HASH_2` from `$random_uuid_hash_*`
+- `GIVEAWAY_*` from `$giveaway_*`. An end time left at 0 turns giveaways off.
+- `HTAPI`, `QUERY_USER_AGENT` and `MARKETHUNT_DOMAIN` from the variables of the same name
 
 The legacy hunts connection ignores `$port` and always uses the default, so use `DB_HUNTS_PORT=3306` whatever `config.php` says.
 
@@ -110,11 +120,19 @@ sudo nginx -t && sudo systemctl reload nginx
 
 The old `public/config.php` keeps working, so this can wait. It makes the legacy pages read `.env` too, leaving one place to change a setting.
 
+First check that `.env` holds the same settings. This prints the names of any that differ, never the values:
+
+```bash
+php scripts/compare-config.php
+```
+
+Fix `.env` until it says they match, or until you're happy with each difference, because **a setting left blank in `.env` is used as blank, without an error.** If you changed `.env`, run `php artisan config:cache`. Then:
+
 ```bash
 cp public/config.php.example public/config.php
 ```
 
-Then repeat step 7. To go back, copy `~/backup/config.php` over it. If a setting is missing from `.env`, the pages stop with an error that names it.
+Repeat step 7, and also check a map page (`/mapper.php`) and a converter page (`/converter.php`). To go back, copy `~/backup/config.php` over it.
 
 ## Undoing it
 

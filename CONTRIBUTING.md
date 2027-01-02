@@ -12,10 +12,12 @@ If you'd like a relatively simple way to set up your own development environment
 2. In the new directory, make your local copies of the example files:
 
 ```bash
-cp docker-compose.yml.example docker-compose.yml
-cp .env.example .env
-for f in public/*.example; do cp "$f" "${f%.example}"; done
+cp -n docker-compose.yml.example docker-compose.yml
+cp -n .env.example .env
+for f in public/*.example; do cp -n "$f" "${f%.example}"; done
 ```
+
+   `-n` leaves files you already have alone.
 
    The defaults in `.env` match the Docker database, so you don't need to edit anything. Both Laravel and the legacy pages read their settings from `.env`.
 
@@ -29,6 +31,8 @@ docker compose exec mhct php artisan key:generate
 
    1. :warning: These database images are likely far out of date. It's recommended to build these yourself from the [m-h-c-t/mhct-db-docker](https://github.com/m-h-c-t/mhct-db-docker)
 4. Open http://localhost:8080 for the site, and http://localhost:8080/up to check that Laravel runs. The database is on port 3306. Changes to the code show up immediately.
+
+**Already set up from before Laravel was added?** Run the same steps. Your `config.php` keeps working as it is. To have it read `.env` too, move your settings into `.env` and copy `public/config.php.example` over it.
 
 To add other databases, uncomment them in `docker-compose.yml`, fill in their `DB_MAPS_*` or `DB_CONVERTIBLES_*` settings in `.env`, and run `docker compose up -d` again
 

@@ -114,3 +114,45 @@ it('names a setting that is missing from .env', function () {
     expect($exit)->not->toBe(0)
         ->and($output)->toContain('DB_MAPS_HOST is missing');
 });
+
+it('rejects a blank main database setting', function (string $key) {
+    $env = preg_replace("/^$key=.*$/m", "$key=", exampleEnv());
+    [$exit, $output] = runPhp(installWith($env) . '/public', 'require "config.php";');
+
+    expect($exit)->not->toBe(0)
+        ->and($output)->toContain("$key is empty");
+})->with(['DB_HUNTS_HOST', 'DB_HUNTS_DATABASE', 'DB_HUNTS_USERNAME']);
+
+it('keeps a badly quoted password out of the error', function () {
+    $env = preg_replace('/^DB_HUNTS_PASSWORD=.*$/m', 'DB_HUNTS_PASSWORD=hunter2 swordfish', exampleEnv());
+    [$exit, $output] = runPhp(installWith($env) . '/public', 'require "config.php";');
+
+    expect($exit)->not->toBe(0)
+        ->and($output)->toContain('.env')->toContain('single quotes')
+        ->not->toContain('hunter2')
+        ->not->toContain('swordfish');
+});
+
+it('compares an old config.php with .env by name, without showing values', function () {
+    $root = installWith(exampleEnv());
+    mkdir("$root/scripts");
+    copy(REPO . '/scripts/compare-config.php', "$root/scripts/compare-config.php");
+    copy(REPO . '/public/config.php.example', "$root/public/config.php.example");
+    $compare = function () use ($root) {
+        exec('php ' . escapeshellarg("$root/scripts/compare-config.php") . ' 2>&1', $output, $exit);
+
+        return [$exit, implode("\n", $output)];
+    };
+
+    expect($compare()[0])->toBe(0);
+
+    // A hand-written config.php, as on the live server: an integer port is the same setting as the string.
+    file_put_contents("$root/public/config.php", "<?php\nrequire __DIR__ . '/config.php.example';\n\$port = 3306;\n\$giveaway_end_time = 1234567;\n\$mms_password = 'swordfish';\n\$old_only = 'x';\n");
+    [$exit, $output] = $compare();
+
+    expect($exit)->toBe(1)
+        ->and($output)->toContain('giveaway_end_time')->toContain('mms_password')->toContain('old_only')
+        ->not->toContain('1234567')
+        ->not->toContain('swordfish')
+        ->not->toMatch('/\bport\b/');
+});

@@ -6,9 +6,15 @@
 require_once __DIR__ . '/../vendor/autoload.php';
 
 $dotenv = Dotenv\Dotenv::createArrayBacked(__DIR__ . '/..');
-$env = $dotenv->load();
+try {
+    $env = $dotenv->load();
+} catch (Dotenv\Exception\InvalidFileException) {
+    // The original message quotes the bad line, which may be a password.
+    throw new RuntimeException('.env could not be read. Put values that contain spaces or # in single quotes.');
+}
 
-// Stop here, naming the setting, rather than run with a blank one. Empty values are allowed.
+// Stop here, naming the setting, rather than run without it. Only the main database's settings may not be empty.
+$dotenv->required(['DB_HUNTS_HOST', 'DB_HUNTS_DATABASE', 'DB_HUNTS_USERNAME'])->notEmpty();
 $dotenv->required([
     'DB_HUNTS_HOST', 'DB_HUNTS_PORT', 'DB_HUNTS_DATABASE', 'DB_HUNTS_USERNAME', 'DB_HUNTS_PASSWORD',
     'DB_MAPS_HOST', 'DB_MAPS_PORT', 'DB_MAPS_DATABASE', 'DB_MAPS_USERNAME', 'DB_MAPS_PASSWORD',
