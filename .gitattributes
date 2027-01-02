@@ -11,6 +11,7 @@
 *.sql        text eol=lf
 *.yml        text eol=lf
 *.dockerfile text eol=lf
+artisan      text eol=lf
 *.example    text eol=lf
 .htaccess    text eol=lf
 

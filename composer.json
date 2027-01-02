@@ -1,5 +1,7 @@
 {
     "require": {
+        "php": "^8.5",
+        "laravel/framework": "^13.0",
         "predis/predis": "^3.0",
         "ramsey/uuid": "^4.2"
     },
@@ -8,10 +10,21 @@
         "guzzlehttp/guzzle": "^7.0",
         "friendsofphp/php-cs-fixer": "^3"
     },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        }
+    },
     "autoload-dev": {
         "psr-4": {
             "Tests\\": "tests/"
         }
+    },
+    "scripts": {
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+            "@php artisan package:discover --ansi"
+        ]
     },
     "config": {
         "allow-plugins": {

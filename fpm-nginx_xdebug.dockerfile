@@ -12,6 +12,9 @@ RUN echo "xdebug.mode=debug" >> /usr/local/etc/php/conf.d/docker-php-ext-xdebug.
  && echo "xdebug.client_port=9003" >> /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini \
  && echo "xdebug.client_host=host.docker.internal" >> /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini
 
+COPY docker/nginx-laravel-fallback.sh /tmp/
+RUN sh /tmp/nginx-laravel-fallback.sh
+
 # Expose port 9003 for Xdebug
 EXPOSE 9003
 

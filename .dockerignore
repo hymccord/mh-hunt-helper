@@ -3,6 +3,13 @@
 !public
 !composer.json
 !composer.lock
+!artisan
+!app
+!bootstrap
+!config
+!docker
+!routes
+!storage
 !tests/stack
 
 # Gitignored files under public/ (local/production config and state) stay out too.
@@ -15,3 +22,10 @@ public/tracker.json
 public/rejections.json
 public/errors.json
 public/banned.json
+
+# Files Laravel generates, which hold local settings. Their folders are kept by the .gitignore inside each.
+bootstrap/cache/*.php
+storage/logs/*.log
+storage/framework/maintenance.php
+storage/framework/views/*.php
+storage/framework/cache/data/*/

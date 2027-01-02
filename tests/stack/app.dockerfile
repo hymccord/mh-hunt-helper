@@ -6,6 +6,9 @@ USER root
 RUN install-php-extensions gd \
  && mkdir -p /state && chown www-data:www-data /state
 
+COPY docker/nginx-laravel-fallback.sh /tmp/
+RUN sh /tmp/nginx-laravel-fallback.sh
+
 COPY tests/stack/php.ini /usr/local/etc/php/conf.d/zz-test.ini
 COPY --chown=www-data:www-data . /var/www/html
 
